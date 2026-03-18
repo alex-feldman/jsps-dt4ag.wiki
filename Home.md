@@ -1,1 +1,28 @@
-Welcome to the jsps-dt4ag wiki!
+# Welcome to the JSPS-DT4AG 3D Reconstruction Pipeline Wiki
+
+Welcome to the official documentation for the **Pioneering Agricultural Digital Twin** framework's 3D reconstruction pipeline. This project aims to build a practical, reproducible framework that converts 3D plant scans into parameterized representations and short-horizon growth predictions, validating them with real data. 
+
+## Overview
+
+Digital twins in agriculture require accurate, repeatable representations of plant structure and state over time. To address the fragmentation and inconsistencies of existing 3D plant phenotyping pipelines, this project establishes a standardized, reproducible pipeline from capture to prediction. 
+
+The core reconstruction pipeline converts 2D photographs of plants into high-resolution 3D point clouds and models. It achieves this by leveraging **Structure-from-Motion (SfM)** and **Multi-View Stereo (MVS)** for camera pose estimation using COLMAP, followed by advanced reconstruction utilizing **Neural Radiance Fields (NeRF)** and **3D Gaussian Splatting (3DGS)** via Nerfstudio. 
+
+This pipeline represents the first critical subgoal of the framework: standardizing time-series 3D capture and reconstruction. The subsequent downstream tasks in the broader project involve extracting multi-level phenotypic traits (skeleton, organ, crown), parameterizing mesh models using Blender geometry nodes, and training machine-learning models to predict and visualize short-horizon growth.
+
+## Table of Contents
+
+Use the links below to navigate through the documentation. By following these guides, you will be able to set up your environment and reproduce our 3D reconstruction results using the provided sample dataset.
+
+*   **[Installation and Environment Setup](Installation-and-Environment-Setup)** 
+    Details the system requirements (Ubuntu 24.04.3 LTS/Linux), Conda environment management, and installation instructions for core software including COLMAP, Nerfstudio, and necessary Python image preprocessing libraries like OpenCV and Albumentations.
+
+*   **[Data Preparation and Configuration](Data-Preparation-and-Configuration)**
+    Instructions for downloading the time-series 3D database sample dataset, which includes undistorted 2D ground truth images based on an ideal pinhole camera model. This section also covers optional image preprocessing workflows (such as masking with Meta SAM3 or YOLO to reduce background noise) and configuring paths in your scripts.
+
+*   **[Running the 3D Reconstruction Pipeline](Running-the-3D-Reconstruction-Pipeline)**
+    Step-by-step commands to execute the pipeline from start to finish. This includes running COLMAP for automatic reconstruction, preparing data with `ns-process-data`, training the 3DGS model using the `ns-train` command with the *splatfacto* method, and finally exporting the 3DGS scene to a point cloud format using `ns-export`.
+
+*   **[Performance Evaluation and Validation](Performance-Evaluation-and-Validation)**
+    A guide to reproducing our evaluation metrics by comparing 3DGS segmentation against ground truth 2D photos. Includes instructions for rendering "digital photos" from the 3DGS scene using identical camera parameters via the `ns-render` command, binarizing the images, and calculating similarity metrics including Precision, Recall, Average Precision, Mean Average Precision, and Intersection-over-Union (IoU).
+```
