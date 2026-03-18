@@ -4,6 +4,8 @@
 
 With your environment configured and data prepared, you can now execute the core 3D reconstruction pipeline. This workflow uses COLMAP for Structure-from-Motion (SfM) to recover camera poses, followed by Nerfstudio for 3D Gaussian Splatting (3DGS). 
 
+Use the **provided jupyter notebook** to carry out the following steps:
+
 ## 1. Camera Pose Estimation (COLMAP)
 The first step is to recover the camera poses and generate a sparse point cloud from your 2D images. 
 *   Using the Command Line Interface (CLI), execute the **COLMAP automatic reconstruction** command. 
