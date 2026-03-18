@@ -18,7 +18,7 @@ Use the links below to navigate through the documentation. By following these gu
     Details the system requirements (Ubuntu 24.04.3 LTS/Linux), Conda environment management, and installation instructions for core software including COLMAP, Nerfstudio, and necessary Python image preprocessing libraries like OpenCV and Albumentations.
 
 *   **[Data Preparation and Configuration](Data-Preparation-and-Configuration)**
-    Instructions for downloading the time-series 3D database sample dataset, which includes undistorted 2D ground truth images based on an ideal pinhole camera model. This section also covers optional image preprocessing workflows (such as masking with Meta SAM3 or YOLO to reduce background noise) and configuring paths in your scripts.
+    Instructions for downloading the time-series 3D database sample dataset, which contains raw 2D camera images (in the future we may include undistorted 2D ground truth images based on an ideal pinhole camera model). This section also covers optional image preprocessing workflows (such as masking with Meta SAM3 to reduce background noise) and configuring paths in your scripts.
 
 *   **[Running the 3D Reconstruction Pipeline](Running-the-3D-Reconstruction-Pipeline)**
     Step-by-step commands to execute the pipeline from start to finish. This includes running COLMAP for automatic reconstruction, preparing data with `ns-process-data`, training the 3DGS model using the `ns-train` command with the *splatfacto* method, and finally exporting the 3DGS scene to a point cloud format using `ns-export`.
