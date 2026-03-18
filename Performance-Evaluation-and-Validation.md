@@ -19,7 +19,6 @@ To perform a direct comparison, you need your ground truth images and matching s
 For each pair of images (GT and 3DGS), you must generate a binary image where each pixel is strictly classified as either "plant" (foreground) or "background".
 
 *   **Primary Method:** Use our current masking pipeline based on Meta SAM3 (available in the `samask` project repository). If you are running the masking process multiple times on the same image, be sure to use a seed value to prevent randomization noise and ensure near-identical masks.
-*   **Alternative Methods:** You can also use YOLO, EasyPCC, or similar object detection and segmentation tools to achieve the binarization.
 
 ## 3. Evaluation of Binary Image Similarity
 
