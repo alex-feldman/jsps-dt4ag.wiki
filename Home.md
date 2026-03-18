@@ -1,6 +1,6 @@
 # JSPS-DT4AG 3D Reconstruction Pipeline Documentation
 
-Welcome to the official documentation for the **Pioneering Agricultural Digital Twin** framework's 3D reconstruction pipeline. This project aims to build a practical, reproducible framework that converts 3D plant scans into parameterized representations and short-horizon growth predictions, validating them with real data. 
+Welcome to the official documentation for the [Pioneering Agricultural Digital Twin](https://alex-feldman.github.io/jsps-dt4ag/) framework's 3D reconstruction pipeline. This project aims to build a practical, reproducible framework that converts 3D plant scans into parameterized representations and short-horizon growth predictions, validating them with real data. 
 
 ## Overview
 
