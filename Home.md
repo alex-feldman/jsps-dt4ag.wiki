@@ -25,4 +25,3 @@ Use the links below to navigate through the documentation. By following these gu
 
 *   **[Performance Evaluation and Validation](Performance-Evaluation-and-Validation)**
     A guide to reproducing our evaluation metrics by comparing 3DGS segmentation against ground truth 2D photos. Includes instructions for rendering "digital photos" from the 3DGS scene using identical camera parameters via the `ns-render` command, binarizing the images, and calculating similarity metrics including Precision, Recall, Average Precision, Mean Average Precision, and Intersection-over-Union (IoU).
-```
