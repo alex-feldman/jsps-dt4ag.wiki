@@ -15,13 +15,13 @@ This pipeline represents the first critical subgoal of the framework: standardiz
 Use the links below to navigate through the documentation. By following these guides, you will be able to set up your environment and reproduce our 3D reconstruction results using the provided sample dataset.
 
 *   **[Installation and Environment Setup](Installation-and-Environment-Setup)** 
-    Details the system requirements (Ubuntu 24.04.3 LTS/Linux), Conda environment management, and installation instructions for core software including COLMAP, Nerfstudio, and necessary Python image preprocessing libraries like OpenCV and Albumentations.
+    What you need before you start: Linux x86-64, the closed list of supported NVIDIA GPUs, what gets installed, and roughly what it costs in disk and time. The install commands themselves are not here. They live in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md) in the code repository, on the `pipeline-alpha` branch, and they ship with the code so they always match the version you cloned.
 
 *   **[Data Preparation and Configuration](Data-Preparation-and-Configuration)**
     Instructions for downloading the time-series 3D database sample dataset, which contains raw 2D camera images (in the future we may include undistorted 2D ground truth images based on an ideal pinhole camera model). This section also covers optional image preprocessing workflows (such as masking with Meta SAM3 to reduce background noise) and configuring paths in your scripts.
 
 *   **[Running the 3D Reconstruction Pipeline](Running-the-3D-Reconstruction-Pipeline)**
-    Step-by-step commands to execute the pipeline from start to finish. This includes running COLMAP for automatic reconstruction, preparing data with `ns-process-data`, training the 3DGS model using the `ns-train` command with the *splatfacto* method, and finally exporting the 3DGS scene to a point cloud format using `ns-export`.
+    What the four stages of the run do and how to judge the result: COLMAP for camera poses, `ns-process-data`, training the 3DGS model with the *splatfacto* method via `ns-train`, and exporting the scene with `ns-export`. The pipeline is driven by a single config file through `pipeline/run_pipeline.py`.
 
 *   **[Performance Evaluation and Validation](Performance-Evaluation-and-Validation)**
     A guide to reproducing our evaluation metrics by comparing 3DGS segmentation against ground truth 2D photos. Includes instructions for rendering "digital photos" from the 3DGS scene using identical camera parameters via the `ns-render` command, binarizing the images, and calculating similarity metrics including Precision, Recall, Average Precision, Mean Average Precision, and Intersection-over-Union (IoU).

@@ -2,38 +2,75 @@
 
 # Running the 3D Reconstruction Pipeline
 
-With your environment configured and data prepared, you can now execute the core 3D reconstruction pipeline. This workflow uses COLMAP for Structure-from-Motion (SfM) to recover camera poses, followed by Nerfstudio for 3D Gaussian Splatting (3DGS). 
+With your environment configured and your masked images prepared, you can run
+the reconstruction. This workflow uses COLMAP for Structure-from-Motion (SfM) to
+recover camera poses, followed by Nerfstudio for 3D Gaussian Splatting (3DGS).
 
-Use the **provided jupyter notebook** to carry out the following steps:
+**The supported way to run it is the command-line runner,
+`pipeline/run_pipeline.py`, driven by a single INI config file.** It runs all
+four stages in order, exits non-zero if any stage fails, and verifies the output
+file rather than trusting a success message. The exact commands and every config
+key are documented in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md) and `pipeline/configs/README.md`
+in the code repository, which are the authoritative and version-matched source.
+This page describes what the run does, not how to type it.
+
+A Jupyter notebook that runs the same stages interactively is still in the
+repository, but it is kept for exploration and retiring it is the intended
+direction. It has not been run on a clean machine, so treat it as unverified.
 
 ## 1. Camera Pose Estimation (COLMAP)
-The first step is to recover the camera poses and generate a sparse point cloud from your 2D images. 
-*   Using the Command Line Interface (CLI), execute the **COLMAP automatic reconstruction** command. 
-*   Ensure your scripts point to the correct input image directories and output folders for the COLMAP workspace.
+
+Recovers the camera poses and a sparse point cloud from your images. The runner
+creates a per-run COLMAP workspace, so runs never overwrite each other.
 
 ## 2. Preparing Data for Nerfstudio (`ns-process-data`)
-Once the camera poses are estimated, the data must be formatted for Nerfstudio.
-*   Run the `ns-process-data` command.
-*   If you ran COLMAP as a standalone step, you can use the `--skip-colmap` flag. 
-*   This step will generate a `transforms.json` file, which maps the camera poses and parameters for the training phase.
+
+Formats the reconstruction for Nerfstudio and writes the `transforms.json` that
+maps camera poses and parameters for training. The runner passes `--skip-colmap`
+because stage 1 has already done that work. Note that `ns-process-data` still
+requires both `colmap` and `ffmpeg` to be on `PATH` regardless.
 
 ## 3. Training the 3DGS Model (`ns-train`)
-Next, you will train the 3D Gaussian Splatting model.
-*   Execute the `ns-train splatfacto` command. 
-*   **Important Note:** Nerfstudio opens a web-based viewer called Viser; ensure that you do not leave old Viser tabs open in your browser during training, as this will cause the training process to run significantly slower.
+
+Trains the 3D Gaussian Splatting model with the `splatfacto` method.
+
+* **`splatfacto` does not start densifying or culling until step 500.** A run of
+  500 iterations or fewer produces the raw COLMAP seed cloud, not a
+  reconstruction. It is useful for proving the pipeline executes and useless as
+  a result. Real runs use 30,000 iterations.
+* Nerfstudio opens a web-based viewer called Viser. Do not leave old Viser tabs
+  open in your browser during training: it slows the run down significantly.
+* For unattended runs, the config must tell Nerfstudio to quit when training
+  completes, otherwise the viewer keeps the process alive forever. The runner
+  refuses to start otherwise.
 
 ## 4. Exporting the Results (`ns-export`)
-After training completes, you need to export the generated scene into a usable 3D format.
-*   First, you must locate the specific `config.yml` path that was generated for your training session. 
-*   Using this config path, run the `ns-export gaussian-splat` command to export the model as a `.ply` file.
-*   You can then use the pipeline's tools to export the 3DGS data into a standard point cloud. **Be aware that exporting 3DGS to a point cloud increases the file size massively (approximately 1000X)**.
 
-## 5. Post-Processing and Cleanup (Optional)
-If you need to manually clean up background noise from your exported splat:
-*   You can use web tools such as `superspl.at/editor`.
-*   Load your exported `splat.ply` file into the editor, use the selection tools to select and invert the plant, delete the background, and export the cleaned result as a `.splat` file.
+Exports the trained scene as a `.ply` Gaussian splat. The runner locates the
+generated `config.yml` itself and collects finished exports in one directory.
 
-Once you have successfully exported your point clouds or splat models, you can move on to evaluating the mathematical accuracy of your reconstruction.
+Converting a splat to a dense point cloud increases the file size massively
+(roughly 1000x), so do that only if you actually need a point cloud.
+
+## Judging the result
+
+**Do not judge quality by gaussian count.** On data where the subject fills a
+small part of the frame, more gaussians means worse. COLMAP seeds tens of
+thousands of points across the background and training correctly deletes them. A
+good reconstruction of a small subject may hold only around 1,300 gaussians
+while a useless one holds 69,000. Judge with held-out views using `ns-eval`
+instead. For reference, on the development dataset a 30,000-step run scored PSNR
+46.5 and a 500-step run of the same data scored 10.4.
+
+## Background removal
+
+**You do not normally need to clean the background by hand.** When the input
+images are masked, training drives the background gaussians to zero opacity and
+the export drops them.
+
+If you do reconstruct unmasked photos and want to clean the result manually, a
+web editor such as `superspl.at/editor` will load an exported `.ply`, let you
+select and invert the subject, delete the background, and export a `.splat`.
 
 ---
 [Data Preparation and Configuration](Data-Preparation-and-Configuration) | [Performance Evaluation and Validation](Performance-Evaluation-and-Validation)

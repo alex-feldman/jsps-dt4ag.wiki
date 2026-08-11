@@ -2,101 +2,111 @@
 
 # Installation and Environment Setup
 
-This page provides step-by-step instructions to prepare your system and install the necessary dependencies for the JSPS-DT4AG 3D reconstruction pipeline. 
+**This page does not contain the install steps, and that is deliberate.** The
+installation procedure lives in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md) inside the code
+repository. That file is the authoritative source: it ships with the code, so it
+always matches the version you cloned, and a copy of it here would drift within
+weeks.
 
-## System Requirements
-The current pipeline is designed for a Linux environment and has been explicitly tested on **Ubuntu 24.04.3 LTS**. We highly recommend using a machine with a dedicated NVIDIA GPU to support CUDA operations for 3D Gaussian Splatting (3DGS).
+This page exists so you can decide, before downloading anything, whether you can
+run this pipeline and whether you want to. Everything below was verified on
+2026-08-11 by an install and a full run on a clean machine.
 
-### 1. System-Level Dependencies
-Begin by updating your system and installing essential core packages like `wget`, `git`, and `gcc/g++`.
+## Can you run it?
+
+**Linux x86-64 with an NVIDIA GPU.** Developed and tested on Ubuntu 24.04.
+**macOS and Windows are not supported.** Support for them is planned work, not
+something you can make happen today.
+
+**The list of supported GPUs is closed.** The pipeline compiles no CUDA code,
+which is what lets it install in minutes instead of needing a CUDA toolkit. The
+price is that the GPU support is whatever the prebuilt `gsplat` wheel already
+contains, and it cannot be extended at install time.
+
+| GPU family | Compute | Works |
+|---|---|---|
+| Pascal (GTX 10 series, P100) and older | 6.x and below | **No** |
+| Volta (V100, Titan V) | 7.0 | Yes |
+| Turing (RTX 20 series, GTX 16 series, T4) | 7.5 | Yes, the development GPU |
+| Ampere (A100, RTX 30 series, A10, A40) | 8.0, 8.6 | Yes |
+| Ada Lovelace (RTX 40 series, L4, L40) | 8.9 | Yes |
+| Hopper (H100, H200) | 9.0 | Yes |
+| Blackwell (RTX 50 series, B200) | 10.0, 12.0 | **No** |
+
+The wheel embeds compiled code for `sm_70`, `sm_75`, `sm_80`, `sm_86` and
+`sm_90` and carries no PTX, so there is no just-in-time fallback for any other
+architecture, and no configuration setting works around it. The pipeline checks
+your GPU at startup and refuses to begin on an unsupported one, rather than
+failing ten minutes later in the middle of training.
+
+**Blackwell is a known gap with a committed fix, not an accepted limit.** It is
+a hard gate on the 1.0 release, and out of scope only for the current alpha,
+whose purpose is to prove the install works at all on one platform.
+
+## What gets installed
+
+The commands for all of this are in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md).
+
+* **A C/C++ compiler** (`build-essential`). Required. Two of nerfstudio's
+  dependencies have no Linux wheels and are built from source during the
+  install, and the first training step compiles a small C file through triton.
+  Install it *before* the Python sync, not after.
+* **`uv`**, a single static binary, which installs the Python side from a
+  committed lockfile. It downloads its own CPython 3.10, so a machine with no
+  Python at all is fine.
+* **COLMAP 3.12.0**, the CUDA build, plus **ffmpeg**. Not installable by pip or
+  uv. They are fetched as prebuilt conda-forge packages into a standalone prefix
+  and put on `PATH`. Both binaries are required: the data-preparation stage
+  checks for each of them unconditionally, even though the pipeline runs COLMAP
+  itself as a separate step.
+* **A few system runtime libraries** for X11 and OpenGL, which a desktop Ubuntu
+  already has and a server image or container does not.
+
+**No CUDA toolkit and no `nvcc`**, at install time or at run time. Torch ships
+its own CUDA runtime and `gsplat` arrives prebuilt.
+
+**No conda environment.** Earlier versions of this page told you to install
+Miniconda and build COLMAP from source into a conda prefix. That is obsolete.
+Fetching the prebuilt COLMAP uses `micromamba`, a single binary, which is not a
+conda installation: it leaves no base environment and nothing on your `PATH`.
+The original conda environment survives only as an unsupported fallback, and it
+is not reproducible from a fresh clone.
+
+## What it costs
+
+The Python environment is 249 packages and about 7.4 GB; the COLMAP and ffmpeg
+prefix is about 4 GB more. A first install is dominated by the download, so
+budget generously for it.
+
+Measured run times, 120 images at 5184x3456 on an RTX 2060: COLMAP 5m49s, data
+preparation 2m55s, training at 30,000 iterations 10m21s, export 10s.
+
+## Where the pipeline starts
+
+**It starts at MASKED images, and it does not create masks.** Its four stages
+are COLMAP, data preparation, training and export. Mask generation is the
+separate [samask](https://github.com/alex-feldman/samask) repository, which at
+the time of writing cannot be run from a fresh clone, and applying existing
+masks is a manual step with a script in the repository.
+
+## Next
+
+**The pipeline lives on the `pipeline-alpha` branch, not on `main`.** `main`
+currently holds only this project's demo site, so a default clone contains no
+`pipeline/` directory at all:
 
 ```bash
-sudo apt update && sudo apt full-upgrade
-sudo apt install -y wget git gcc-10 g++-10
+git clone -b pipeline-alpha https://github.com/alex-feldman/jsps-dt4ag.git
 ```
 
-### 2. Conda Installation and Configuration
-The pipeline relies heavily on a Conda environment to manage complex dependencies. We recommend installing Miniconda and configuring it to use the `libmamba` solver for faster dependency resolution.
+That will change when the pipeline is merged for release; until then the branch
+is the only place it exists.
 
-```bash
-# Download and install Miniconda
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-bash ~/Miniconda3-latest-Linux-x86_64.sh
-
-# Restart your terminal before proceeding
-
-# Configure Conda
-conda config --set solver libmamba
-conda config --add channels conda-forge
-conda config --set channel_priority strict
-```
-
-### 3. Create the Conda Environment
-Next, create a dedicated environment (we'll call it `dt4ag-env`, similar to the `ns-l-oci` setup used in development) specifying Python 3.10.19, and install the CUDA 12.1.0 toolkit and Ceres solver.
-
-```bash
-conda create --name dt4ag-env -y python=3.10.19
-conda activate dt4ag-env
-conda install -c "nvidia/label/cuda-12.1.0" cuda-toolkit ceres-solver -y
-```
-
-### 4. Build and Install COLMAP (v3.12.0)
-COLMAP is required for Structure-from-Motion (SfM) to estimate camera poses. Install the build prerequisites via Conda, and compile COLMAP 3.12.0 from source.
-
-```bash
-# Install COLMAP dependencies
-conda install -y cmake ninja boost ccache eigen freeimage metis glog gtest glew sqlite cgal-cpp
-
-# Assuming you have cloned colmap 3.12.0 into ~/colmap-3.12.0
-cd ~/colmap-3.12.0
-mkdir build && cd build
-cmake .. -GNinja -DBLA_VENDOR=Intel10_64lp -DCMAKE_CUDA_ARCHITECTURES="75;86" -DCMAKE_BUILD_WITH_INSTALL_RPATH=true -DCMAKE_INSTALL_PREFIX=$CONDA_PREFIX
-ninja && ninja install
-
-# Verify the installation
-colmap --version  # Should return 3.12.0
-```
-
-### 5. Install PyTorch, Nerfstudio, and 3DGS Tools
-The core of the reconstruction uses Nerfstudio (v1.1.5) with PyTorch. 
-
-```bash
-# Install PyTorch (v2.5.0) for CUDA 12.1
-python -m pip install --upgrade pip
-pip install torch==2.5.0+cu121 torchvision==0.20.0+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
-
-# Install tiny-cuda-nn bindings
-# Assuming you have cloned tiny-cuda-nn into ~/tiny-cuda-nn
-cd ~/tiny-cuda-nn/bindings/torch/
-pip install --no-build-isolation .
-
-# Install Nerfstudio (v1.1.5)
-# Assuming you have cloned nerfstudio into ~/nerfstudio-1.1.5
-cd ~/nerfstudio-1.1.5
-pip install --upgrade pip setuptools
-pip install --no-build-isolation -e .
-
-# Install 3DGS-to-PC tool
-# Assuming you have cloned 3DGS-to-PC into ~/3DGS-to-PC
-cd ~/3DGS-to-PC/
-pip install ./gaussian-pointcloud-rasterization --no-build-isolation
-```
-
-### 6. Install Jupyter and Image Processing Utilities
-Finally, install Jupyter Notebook to run the pipeline scripts, FFmpeg for media handling, and the Python libraries necessary for image preprocessing (such as OpenCV and Albumentations).
-
-```bash
-# Install Jupyter and FFmpeg
-conda install ffmpeg jupyter ipykernel -y
-
-# Register the environment kernel with Jupyter
-python -m ipykernel install --user --name dt4ag-env --display-name "Python (dt4ag-env)"
-
-# Install image processing libraries needed for the Data Acquisition/Preprocessing phases
-pip install opencv-python albumentations
-```
-
-Once these installations are complete, your environment is ready. You can launch Jupyter Notebook from your working directory (`jupyter notebook`) to begin processing data.
+Then follow [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md). After that see
+[Data Preparation and Configuration](Data-Preparation-and-Configuration) for the
+sample dataset and masking, and
+[Running the 3D Reconstruction Pipeline](Running-the-3D-Reconstruction-Pipeline)
+for what the run does.
 
 ---
 [Home](Home) | [Data Preparation and Configuration](Data-Preparation-and-Configuration)
