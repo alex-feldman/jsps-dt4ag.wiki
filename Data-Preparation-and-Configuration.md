@@ -8,7 +8,9 @@ Before running the 3D reconstruction pipeline, you need to prepare your input im
 
 To reproduce our results, download the provided time-series 3D database sample dataset [here](https://drive.google.com/file/d/1HS4yfKuP5EUzRahsgVWOVAMafvbXNw5F/view?usp=sharing). This dataset contains repeated captures of the same plant individual over time (for now only the first day is provided), which is necessary for training and validating short-horizon prediction models. 
 
-Importantly, the dataset contains raw 2D images, straight from the cameras. (In the future we may include undistorted images. Using undistorted images ensures that the data conforms to an ideal pinhole camera model, which is critical for accurate performance evaluation and digital photo rendering later in the pipeline.)
+Importantly, the dataset contains raw 2D images, straight from the cameras.
+
+**There are two published datasets and they serve different purposes. Take the right one.** The link above is the RAW capture series, for people who want the full workflow including masking. If instead you are verifying a fresh install, use the [alpha sample dataset](https://drive.google.com/file/d/1Co9RLorlKGWBHSfN6WihAmzLryW_W2Ji/view?usp=sharing) (2.2 GB, 120 already-masked images): it is the exact data behind this project's reference numbers, so a correct install reproduces roughly 1,300 to 1,360 gaussians at PSNR around 46.5. The raw set has no reference value attached, so a run on it tells you the pipeline works but not whether your install matches ours. (In the future we may include undistorted images. Using undistorted images ensures that the data conforms to an ideal pinhole camera model, which is critical for accurate performance evaluation and digital photo rendering later in the pipeline.)
 
 ## 2. Image Preprocessing and Masking
 
@@ -34,7 +36,7 @@ Two caveats worth knowing before you plan around this:
 2.  **Run identity:** each run gets an automatically derived id combining a prefix, the date, a per-day counter and the COLMAP version, and every path is derived from it, so runs cannot overwrite each other. A CSV run log records one row per run for provenance. You no longer need to locate the Nerfstudio `config.yml` by hand in order to export: the runner finds the checkpoint itself, and refuses to export from a crashed or stale training run rather than silently exporting the wrong weights.
 3.  **Configuration Files:** keep your configs under version control. Versioning them is what makes camera pose QA and reproducibility across different species possible. Real configs carry real dataset paths, so the repository commits only a neutral `example.ini`.
 
-The exact keys, including the handful a first run must set, are documented in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md) and `pipeline/configs/README.md` in the code repository. They ship with the code, so they always match the version you cloned.
+The exact keys, including the handful a first run must set, are documented in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/QUICKSTART.md) and `pipeline/configs/README.md` in the code repository. They ship with the code, so they always match the version you cloned.
 
 Once your data is downloaded, masked, and your configuration file is written, you are ready to begin the reconstruction process.
 

@@ -3,7 +3,7 @@
 # Installation and Environment Setup
 
 **This page does not contain the install steps, and that is deliberate.** The
-installation procedure lives in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md) inside the code
+installation procedure lives in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/QUICKSTART.md) inside the code
 repository. That file is the authoritative source: it ships with the code, so it
 always matches the version you cloned, and a copy of it here would drift within
 weeks.
@@ -45,7 +45,7 @@ whose purpose is to prove the install works at all on one platform.
 
 ## What gets installed
 
-The commands for all of this are in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md).
+The commands for all of this are in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/QUICKSTART.md).
 
 * **A C/C++ compiler** (`build-essential`). Required. Two of nerfstudio's
   dependencies have no Linux wheels and are built from source during the
@@ -91,18 +91,22 @@ masks is a manual step with a script in the repository.
 
 ## Next
 
-**The pipeline lives on the `pipeline-alpha` branch, not on `main`.** `main`
-currently holds only this project's demo site, so a default clone contains no
-`pipeline/` directory at all:
+**The pipeline was merged into `main` on 2026-08-13**, so a default clone now
+contains everything:
 
 ```bash
-git clone -b pipeline-alpha https://github.com/alex-feldman/jsps-dt4ag.git
+git clone https://github.com/alex-feldman/jsps-dt4ag.git
+cd jsps-dt4ag
+scripts/install.sh
 ```
 
-That will change when the pipeline is merged for release; until then the branch
-is the only place it exists.
+`scripts/install.sh` is the supported install route. It handles the system
+packages, `uv`, the COLMAP prefix and the locked Python environment, then
+verifies the result. If you followed instructions written before that date and
+cloned `-b pipeline-alpha`, that branch still exists and still works; the flag
+is simply no longer needed.
 
-Then follow [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md). After that see
+Then follow [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/QUICKSTART.md). After that see
 [Data Preparation and Configuration](Data-Preparation-and-Configuration) for the
 sample dataset and masking, and
 [Running the 3D Reconstruction Pipeline](Running-the-3D-Reconstruction-Pipeline)

@@ -10,7 +10,7 @@ recover camera poses, followed by Nerfstudio for 3D Gaussian Splatting (3DGS).
 `pipeline/run_pipeline.py`, driven by a single INI config file.** It runs all
 four stages in order, exits non-zero if any stage fails, and verifies the output
 file rather than trusting a success message. The exact commands and every config
-key are documented in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/pipeline-alpha/pipeline/QUICKSTART.md) and `pipeline/configs/README.md`
+key are documented in [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/QUICKSTART.md) and `pipeline/configs/README.md`
 in the code repository, which are the authoritative and version-matched source.
 This page describes what the run does, not how to type it.
 
