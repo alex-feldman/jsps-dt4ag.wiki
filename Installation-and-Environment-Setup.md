@@ -1,3 +1,8 @@
+> **Legacy, read-only.** This wiki is no longer maintained. Current documentation
+> ships with the code, so it matches the version you cloned:
+> [`pipeline/QUICKSTART.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/QUICKSTART.md).
+> Kept for reference and for incoming links.
+
 [Home](Home) | [Data Preparation and Configuration](Data-Preparation-and-Configuration)
 
 # Installation and Environment Setup

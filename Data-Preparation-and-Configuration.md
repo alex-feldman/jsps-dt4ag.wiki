@@ -1,3 +1,8 @@
+> **Legacy, read-only.** This wiki is no longer maintained. Current documentation
+> ships with the code, so it matches the version you cloned:
+> [`pipeline/LAYOUT.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/LAYOUT.md) for the directory structure, [`pipeline/MASKING.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/MASKING.md) for masking, and [`pipeline/configs/README.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/configs/README.md) for every config key.
+> Kept for reference and for incoming links.
+
 [Installation and Environment Setup](Installation-and-Environment-Setup) | [Running the 3D Reconstruction Pipeline](Running-the-3D-Reconstruction-Pipeline)
 
 # Data Preparation and Configuration

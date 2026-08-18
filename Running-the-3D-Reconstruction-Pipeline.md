@@ -1,3 +1,8 @@
+> **Legacy, read-only.** This wiki is no longer maintained. Current documentation
+> ships with the code, so it matches the version you cloned:
+> [`pipeline/RUN-FLOW.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/RUN-FLOW.md), which also carries the 'Judging the result' guidance that used to live on this page.
+> Kept for reference and for incoming links.
+
 [Data Preparation and Configuration](Data-Preparation-and-Configuration) | [Performance Evaluation and Validation](Performance-Evaluation-and-Validation)
 
 # Running the 3D Reconstruction Pipeline

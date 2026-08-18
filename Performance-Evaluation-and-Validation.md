@@ -1,3 +1,11 @@
+> **Legacy, read-only, and describing INTENDED workflow.** This wiki is no longer
+> maintained. This page sets out a proposed evaluation methodology; it has not yet
+> been executed on this project's data, and its present tense should not be read as
+> a record of established practice. The methodology itself is kept, verbatim and
+> with execution notes, in the project's planning records.
+> Current documentation ships with the code: see
+> [`pipeline/README.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/README.md).
+
 [Running the 3D Reconstruction Pipeline](Running-the-3D-Reconstruction-Pipeline) | [Home](Home)
 
 # Performance Evaluation and Validation

@@ -1,3 +1,8 @@
+> **Legacy, read-only.** This wiki is no longer maintained. Current documentation
+> ships with the code, so it matches the version you cloned:
+> [`README.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/README.md) and [`pipeline/README.md`](https://github.com/alex-feldman/jsps-dt4ag/blob/main/pipeline/README.md).
+> Kept for reference and for incoming links.
+
 # JSPS-DT4AG 3D Reconstruction Pipeline Documentation
 
 Welcome to the official documentation for the [Pioneering Agricultural Digital Twin](https://alex-feldman.github.io/jsps-dt4ag/) project's 3D reconstruction pipeline. This project aims to build a practical, reproducible framework that converts 3D plant scans into parameterized representations and short-horizon growth predictions, validating them with real data. 
